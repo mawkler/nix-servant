@@ -49,6 +49,7 @@
                       end
                   case status
                       if ${systemctl} is-active --quiet nix-serve
+                          set serving
                           echo "Serving http://${config.networking.hostName}.local:${port}"
                       end
                       # `dine` leaves the caches it uses in NIX_CONFIG
@@ -59,6 +60,8 @@
                       end
                       if set -q dining[1]
                           echo "Dining from $dining"
+                      else if not set -q serving
+                          echo "Idle"
                       end
                   case '*'
                       echo "Usage: nix-servant serve | stop | status | dine [command...]" >&2
