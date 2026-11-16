@@ -47,7 +47,7 @@
                       else
                           exec $SHELL
                       end
-                  case status
+                  case status ""
                       if ${systemctl} is-active --quiet nix-serve
                           set serving
                           echo "Serving http://${config.networking.hostName}.local:${port}"
@@ -64,7 +64,7 @@
                           echo "Idle"
                       end
                   case '*'
-                      echo "Usage: nix-servant serve | stop | status | dine [command...]" >&2
+                      echo "Usage: nix-servant [status] | serve | stop | dine [command...]" >&2
                       exit 1
               end
             '';
