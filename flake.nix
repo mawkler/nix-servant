@@ -47,6 +47,26 @@
                       else
                           exec $SHELL
                       end
+                  case ssh
+                      argparse --max-args 0 'h/host=' 'c/command=' -- $argv[2..]; or exit 1
+                      if not set -q _flag_host; or not set -q _flag_command
+                          echo "Usage: nix-servant ssh --host <host> --command <command>" >&2
+                          exit 1
+                      end
+                      # Leave the cache running afterwards if it already was
+                      if not ${systemctl} is-active --quiet nix-serve
+                          sudo ${systemctl} start nix-serve; or exit 1
+                          set started
+                      end
+                      # The remote login shell parses this line. `string escape` quotes the
+                      # way fish does, which bash also accepts unless it contains ' or \.
+                      # `-t` allocates a TTY so sudo can prompt for a password
+                      ssh -t $_flag_host nix-servant dine '$SHELL' -c (string escape -- $_flag_command)
+                      set ssh_status $status
+                      if set -q started
+                          sudo ${systemctl} stop nix-serve
+                      end
+                      exit $ssh_status
                   case status ""
                       if ${systemctl} is-active --quiet nix-serve
                           set serving
@@ -64,7 +84,7 @@
                           echo "Idle"
                       end
                   case '*'
-                      echo "Usage: nix-servant [status] | serve | stop | dine [command...]" >&2
+                      echo "Usage: nix-servant [status] | serve | stop | dine [command...] | ssh --host <host> --command <command>" >&2
                       exit 1
               end
             '';

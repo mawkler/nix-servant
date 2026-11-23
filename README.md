@@ -58,4 +58,5 @@ nix-servant dine             # enter a shell that uses the caches that are up, u
 nix-servant stop             # stop this machine's cache
 nix-servant status           # show whether this machine is serving and dining (also just `nix-servant`)
 nix-servant dine nix build   # or run a single command with them
+nix-servant ssh --host my-laptop --command "nixos-rebuild switch --sudo"  # serve, run a command on another host while it dines from this one, then stop
 ```
