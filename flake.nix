@@ -26,7 +26,13 @@
             ''
               switch "$argv[1]"
                   case serve
-                      sudo ${systemctl} start nix-serve && echo "Serving http://${config.networking.hostName}.local:${port}"
+                      argparse --max-args 0 log -- $argv[2..]; or exit 1
+                      sudo ${systemctl} start nix-serve; or exit 1
+                      echo "Serving http://${config.networking.hostName}.local:${port}"
+                      # nix-serve logs every request to the journal. `--lines 0` skips earlier runs
+                      if set -q _flag_log
+                          exec ${config.systemd.package}/bin/journalctl --follow --lines 0 --output cat --unit nix-serve
+                      end
                   case stop
                       sudo ${systemctl} stop nix-serve
                   case dine
@@ -84,7 +90,7 @@
                           echo "Idle"
                       end
                   case '*'
-                      echo "Usage: nix-servant [status] | serve | stop | dine [command...] | ssh --host <host> --command <command>" >&2
+                      echo "Usage: nix-servant [status] | serve [--log] | stop | dine [command...] | ssh --host <host> --command <command>" >&2
                       exit 1
               end
             '';

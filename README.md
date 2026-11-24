@@ -54,6 +54,7 @@ To rebuild NixOS while dining, run `nixos-rebuild switch --sudo`. `sudo nixos-re
 
 ```sh
 nix-servant serve            # start this machine's cache
+nix-servant serve --log      # and follow its request log, until Ctrl-C (it keeps serving)
 nix-servant dine             # enter a shell that uses the caches that are up, until you `exit`
 nix-servant stop             # stop this machine's cache
 nix-servant status           # show whether this machine is serving and dining (also just `nix-servant`)
